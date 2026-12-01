@@ -10,25 +10,13 @@
 [![Stars](https://img.shields.io/github/stars/OMSociety/maibot_plugin_minecraft_adapter)](https://github.com/OMSociety/maibot_plugin_minecraft_adapter/stargazers)
 [![Issues](https://img.shields.io/github/issues/OMSociety/maibot_plugin_minecraft_adapter)](https://github.com/OMSociety/maibot_plugin_minecraft_adapter/issues)
 
-[核心特性](#核心特性) • [功能概览](#功能概览) • [快速开始](#快速开始) • [配置项说明](#配置项说明) • [命令](#命令) • [常见问题](#常见问题) • [更新日志](CHANGELOG.md)
+[功能概览](#功能概览) • [快速开始](#快速开始) • [配置项说明](#配置项说明) • [命令](#命令) • [更新日志](CHANGELOG.md)
 
 </div>
 
 > 本项目由 AstrBot 插件 [railgun19457/astrbot_plugin_minecraft_adapter](https://github.com/railgun19457/astrbot_plugin_minecraft_adapter) 迁移而来，改为 MaiBot 插件。
 >
 > **孪生项目（MC 服务端模组）**：[AstrBotAdapter_NeoForge](https://github.com/OMSociety/AstrBotAdapter_NeoForge)（NeoForge 26.2，推荐）· [AstrBotAdapter_Forge](https://github.com/OMSociety/AstrBotAdapter_Forge)（旧版，仅 Forge 1.20.1）
-
----
-
-## 核心特性
-
-| 特性 | 说明 |
-|------|------|
-| **AI 聊天** | 游戏内玩家直接和 bot 对话，回复语气继承 MaiBot 全局人格 |
-| **消息互通** | MC 服务器 ↔ 外部群/私聊双向转发，支持自定义格式与进出提示 |
-| **服务器管理** | 状态查询 / 在线玩家 / 玩家详情 / 远程指令，信息可渲染为图片 |
-| **指令安全** | 远程指令与自定义指令均支持白名单/黑名单，`/mc cmd` 为操作员级命令 |
-| **群友绑定** | 群成员自助把 QQ 绑定到游戏 ID，服务端自动写入白名单；Java 版与基岩版可各绑一条（需模组 AstrBotAdapter_NeoForge v1.2.0+） |
 
 ---
 
@@ -117,6 +105,10 @@ MaiBot WebUI → 插件市场 → 搜索 `minecraft_adapter`
 | `auto_forward_prefix` | string | `"*"` | 转发前缀（留空转发全部） |
 | `mark_option` | string | `"text"` | 转发成功提醒（text/none） |
 
+> **提示**：外部消息进入游戏需同时满足：`forward_chat_to_astrbot` 开启、`target_sessions` 填入目标会话的 Session ID、消息带 `auto_forward_prefix` 前缀（默认 `*`，留空则全部转发）。
+>
+> `text2image` 开启时，首次渲染会从第三方镜像下载字体并访问 Mojang API 与头像 CDN 获取玩家头像，之后走本地缓存；字体与渲染缓存存放在插件 `runtime_dir`。
+
 ### 远程指令
 
 | 配置项 | 类型 | 默认值 | 说明 |
@@ -139,6 +131,8 @@ MaiBot WebUI → 插件市场 → 搜索 `minecraft_adapter`
 > **目标会话用 Session ID**：`target_sessions` 填的是 MaiBot 给每个群/私聊分配的唯一 **Session ID**（重启不变，在 MaiBot WebUI「**聊天管理**」点开会话详情查看），**不是用户 ID、也不是 AstrBot 的 UMO**。
 >
 > **自定义指令为操作员级**：`custom_cmd_list` 与 `/mc cmd` 一样**仅操作员可触发**（需在 `[plugin].permission` 配置操作员，格式 `平台:裸ID`）。映射出的实际指令名（如 `tp`/`give`）须同时加入 `cmd_list` 白名单；**黑白名单只约束命令名（第一个词），不约束参数**——`say`/`execute` 这类"参数即效果"的指令要靠操作员鉴权兜底。
+>
+> **绑定写入白名单的前提**：服务端 `server.properties` 需开启 `white-list` 与 `enforce-whitelist`，未开启时模组无法把游戏 ID 写入白名单。
 
 **快速配置模板（单个服务器）**：
 
@@ -189,37 +183,6 @@ MaiBot WebUI → 插件市场 → 搜索 `minecraft_adapter`
 > **绑定命令与模组版本**：绑定类命令仅在服务端模组声明 `binding.v1` 能力时可用（AstrBotAdapter_NeoForge v1.2.0+）；连接旧版 AstrBotAdapter_Forge 时命令会提示升级模组，`/mc help` 中也不会列出这几条命令。
 
 ---
-
-## 常见问题
-
-**Q：目标会话怎么填？**
-A：在插件配置 `target_sessions` 里填目标会话的 **Session ID**（不是 AstrBot 的 UMO）。在 MaiBot WebUI「**聊天管理**」里，点开对应群/私聊的会话详情就能看到它的 Session ID，复制填入即可。
-
-**Q：消息没互通？**
-A：按方向排查：
-- **外部 → MC**：① `target_sessions` 是否放了目标会话的 **Session ID**；② 外部消息是否带 `auto_forward_prefix` 前缀（默认 `*`）；③ 是否启用 `forward_chat_to_astrbot`。
-- **MC → 外部**：① `forward_chat_to_astrbot` 开；② `target_sessions` 填了正确的 **Session ID**；③ 确认该聊天走的是**转发线**（`MESSAGE_FORWARD`）而非 AI 聊天线（`enable_ai_chat`）——AI 聊天回复在游戏内，不进外部会话。
-
-**Q：`/mc cmd` 提示没权限？**
-A：`/mc cmd` 是操作员级命令。需在 MaiBot 的 `[plugin].permission` 配置操作员列表，且该命令可能被 `cmd_white_black_list` 白名单拦截。
-
-**Q：自定义指令为什么不生效？**
-A：自定义指令映射出的实际指令名（如 `tp`/`give`）受 `cmd_list` 白名单约束，需把指令名加入白名单（或把 `cmd_white_black_list` 设为 `none`）才会执行。
-
-**Q：绑定命令提示「该服务器模组不支持绑定功能」？**
-A：这是**能力探测**的结果，不是连接故障：绑定需要服务端模组 **AstrBotAdapter_NeoForge v1.2.0+**（声明 `binding.v1` 能力）。请把服务端模组升级到该版本；升级前其它功能照常可用。
-
-**Q：`/mc bind` 提示「白名单写入失败」？**
-A：服务端 `server.properties` 里的 `white-list` / `enforce-whitelist` 未开启时，模组无法把游戏 ID 写入白名单，请服主开启后重试。
-
-**Q：换别的平台适配器也能用吗？**
-A：能。目标会话用 Session ID 而非平台专用群号，任何适配器（napcat / telegram 等）都通用。
-
-**Q：首次渲染卡片会访问哪些外部资源？**
-A：首次渲染会从第三方镜像下载字体，并访问 Mojang API / 头像 CDN 获取玩家头像，之后走本地缓存。
-
-**Q：数据存在哪？**
-A：渲染缓存/字体在插件 `runtime_dir`。
 
 ## 支持与致谢
 
