@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "id": "omsociety.minecraft-adapter",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "name": "Minecraft 聊天适配器",
   "description": "连接 Minecraft 服务器与 MaiBot，实现游戏内 AI 聊天、跨平台消息互通、服务器远程管理（状态查询/玩家列表/远程指令）与群友绑定白名单",
   "author": {
@@ -13,12 +13,12 @@
     "repository": "https://github.com/OMSociety/maibot_plugin_minecraft_adapter"
   },
   "host_application": {
-    "min_version": "1.0.0",
-    "max_version": "1.3.99"
+    "min_version": "1.5.0",
+    "max_version": "1.5.99"
   },
   "sdk": {
-    "min_version": "1.0.0",
-    "max_version": "2.99.99"
+    "min_version": "2.24.0",
+    "max_version": "2.24.99"
   },
   "dependencies": [
     {

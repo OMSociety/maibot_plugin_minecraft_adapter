@@ -10,6 +10,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.5] - 2026-12-24
+
+### 修复
+
+- 修复 MaiBot 1.5.0 因插件声明的宿主版本上限为 1.3.99 而拒绝加载适配器的问题。支持范围调整为 MaiBot 1.5.0–1.5.99 和插件 SDK 2.24.0–2.24.99。
+
+### Fixed
+
+- Fixed MaiBot 1.5.0 refusing to load the adapter because the manifest capped the host version at 1.3.99. Supported versions are now MaiBot 1.5.0–1.5.99 and plugin SDK 2.24.0–2.24.99.
+
+---
+
 ## [1.3.4] - 2026-10-25
 
 ### 修复
